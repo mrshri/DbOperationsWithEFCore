@@ -12,7 +12,7 @@ namespace DbOperationsWithEFCore
 
             // database connection string registration
             builder.Services.AddDbContext<AppDbContext>(options =>
-            options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+            options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")).LogTo(Console.WriteLine));
 
             builder.Services.AddScoped<AppDbContext>();
             // Add services to the container.

@@ -22,6 +22,27 @@ namespace DbOperationsWithEFCore.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("DbOperationsWithEFCore.Models.Author", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Authors");
+                });
+
             modelBuilder.Entity("DbOperationsWithEFCore.Models.Book", b =>
                 {
                     b.Property<int>("Id")
@@ -29,6 +50,9 @@ namespace DbOperationsWithEFCore.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AuthorId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedOn")
                         .HasColumnType("datetime2");
@@ -52,9 +76,11 @@ namespace DbOperationsWithEFCore.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AuthorId");
+
                     b.HasIndex("LanguageId");
 
-                    b.ToTable("Books", (string)null);
+                    b.ToTable("Books");
                 });
 
             modelBuilder.Entity("DbOperationsWithEFCore.Models.BookPrice", b =>
@@ -80,7 +106,7 @@ namespace DbOperationsWithEFCore.Migrations
 
                     b.HasIndex("CurrencyId");
 
-                    b.ToTable("BookPrices", (string)null);
+                    b.ToTable("BookPrices");
                 });
 
             modelBuilder.Entity("DbOperationsWithEFCore.Models.Currency", b =>
@@ -101,7 +127,7 @@ namespace DbOperationsWithEFCore.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Currencies", (string)null);
+                    b.ToTable("Currencies");
 
                     b.HasData(
                         new
@@ -154,7 +180,7 @@ namespace DbOperationsWithEFCore.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Languages", (string)null);
+                    b.ToTable("Languages");
 
                     b.HasData(
                         new
@@ -185,11 +211,17 @@ namespace DbOperationsWithEFCore.Migrations
 
             modelBuilder.Entity("DbOperationsWithEFCore.Models.Book", b =>
                 {
+                    b.HasOne("DbOperationsWithEFCore.Models.Author", "Author")
+                        .WithMany()
+                        .HasForeignKey("AuthorId");
+
                     b.HasOne("DbOperationsWithEFCore.Models.Language", "Language")
                         .WithMany("Books")
                         .HasForeignKey("LanguageId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Author");
 
                     b.Navigation("Language");
                 });

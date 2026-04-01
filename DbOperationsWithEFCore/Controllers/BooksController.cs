@@ -64,5 +64,40 @@ namespace DbOperationsWithEFCore.Controllers
             await appDbContext.SaveChangesAsync();
             return Ok(books);
         }
+
+        //update book
+        [HttpPut("{bookId}")]
+        public async Task<IActionResult> UpdateBook([FromRoute] int bookId, [FromBody] Book book) { 
+            var result = await appDbContext.Books.FirstOrDefaultAsync(x => x.Id == bookId);
+            if(result == null)
+            {
+                return NotFound();
+            }
+
+            result.Title = book.Title;
+            result.Description = book.Description;
+
+            await appDbContext.SaveChangesAsync();
+            return Ok(result);
+        }
+
+        [HttpPut("")]
+        public async Task<IActionResult> UpdateBookWithSingleQuery( [FromBody] Book book)
+        {
+            
+            appDbContext.Books.Update(book);
+            await appDbContext.SaveChangesAsync();
+            return Ok(book);
+        }
+
+        [HttpPut("bulk")]
+        public async Task<IActionResult> UpdateBookInBulk()
+        {
+
+            await appDbContext.Books.Where(x=>x.NoOfPages==100)
+                .ExecuteUpdateAsync(x => x.SetProperty(b => b.Description, "Updated Book Description")
+           .SetProperty(b => b.Title,p=>p.Title +" "+ "Updated2"));
+            return Ok();
+        }
     }
 } 
