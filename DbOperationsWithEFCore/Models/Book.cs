@@ -10,7 +10,9 @@
         public DateTime CreatedOn { get; set; }
 
         public int LanguageId { get; set; }
+        public int? AuthorId { get; set; }
 
         public Language? Language { get; set; }
+        public Author? Author { get; set; }
     }
 }
