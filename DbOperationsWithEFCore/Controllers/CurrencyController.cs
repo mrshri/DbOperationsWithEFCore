@@ -18,7 +18,7 @@ namespace DbOperationsWithEFCore.Controllers
         [HttpGet]
         public async Task<IActionResult> GetCurrencies()
         {
-            var result = await _context.Currencies.ToListAsync();
+            var result = await _context.Currencies.AsNoTracking().ToListAsync();
             return Ok(result);
 
         }
@@ -27,7 +27,7 @@ namespace DbOperationsWithEFCore.Controllers
         public async Task<IActionResult> GetCurrencyById([FromRoute] int id)
         {
 
-            var result = await _context.Currencies.Where(x => x.Id == id).FirstOrDefaultAsync();
+            var result = await _context.Currencies.Where(x => x.Id == id).AsNoTracking().FirstOrDefaultAsync();
             return Ok(result);
         }
 
@@ -45,7 +45,7 @@ namespace DbOperationsWithEFCore.Controllers
         {
 
             var result = await _context.Currencies.Where(x => x.Title == name
-            && (string.IsNullOrEmpty(description) || x.Description == description)).ToListAsync();
+            && (string.IsNullOrEmpty(description) || x.Description == description)).AsNoTracking().ToListAsync();
             return Ok(result);
         }
         //select specific columns
@@ -53,7 +53,7 @@ namespace DbOperationsWithEFCore.Controllers
         public async Task<IActionResult> GetAllCurrenciesByIds([FromBody] List<int> ids)
         {
             var result = await _context.Currencies.Where(x => ids.Contains(x.Id))
-                .Select(x => new {x.Id, x.Title, x.Description }).ToListAsync();
+                .Select(x => new {x.Id, x.Title, x.Description }).AsNoTracking().ToListAsync();
 
             return Ok(result);
         }
