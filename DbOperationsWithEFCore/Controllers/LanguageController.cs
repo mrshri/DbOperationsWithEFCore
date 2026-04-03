@@ -7,26 +7,21 @@ namespace DbOperationsWithEFCore.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class LanguageController : ControllerBase
+    public class LanguageController(AppDbContext _context) : ControllerBase
     {
-        private readonly AppDbContext _context;
-
-        public LanguageController(AppDbContext context)
-        {
-            _context = context;
-        }
+       
 
         [HttpGet]
         public async Task<IActionResult> GetAllLanguages()
         {
-            var reasult = await _context.Languages.ToListAsync();
+            var reasult = await _context.Languages.AsNoTracking().ToListAsync();
             return Ok(reasult);
         }
 
         [HttpGet("{id}")]
         public async Task<IActionResult> GetLanguageById(int id)
         {
-            var reasult = await _context.Languages.Where(x => x.Id == id).FirstOrDefaultAsync();
+            var reasult = await _context.Languages.Where(x => x.Id == id).AsNoTracking().FirstOrDefaultAsync();
             return Ok(reasult);
         }
     }

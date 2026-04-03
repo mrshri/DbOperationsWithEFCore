@@ -120,5 +120,40 @@ namespace DbOperationsWithEFCore.Controllers
             await appDbContext.SaveChangesAsync();
             return Ok();
         }
+
+
+        [HttpPatch("{bookId}/assign-author/{authorId}")]
+        public async Task<ActionResult> AssignAuthor(int bookId, int authorId)
+        {
+            var book = await appDbContext.Books.FindAsync(bookId);
+            if (book == null)
+                return NotFound($"Book with ID {bookId} not found.");
+
+            var authorExists = await appDbContext.Authors.AnyAsync(a => a.Id == authorId);
+            if (!authorExists)
+                return BadRequest($"Author with ID {authorId} does not exist.");
+
+            book.AuthorId = authorId;
+            await appDbContext.SaveChangesAsync();
+
+            return Ok(new { message = "Author assigned successfully.", bookId, authorId });
+        }
+
+        [HttpPatch("assign-author-bulk/{authorId}")]
+        public async Task<IActionResult> AssignAuthorBulk(int authorId)
+        {
+            var authorExists = await appDbContext.Authors.AnyAsync(a => a.Id == authorId);
+            if (!authorExists)
+                return BadRequest($"Author with ID {authorId} does not exist.");
+
+            var books = await appDbContext.Books.Where(b => b.AuthorId == null).ToListAsync();
+            if (!books.Any())
+                return Ok("No books with missing AuthorId found.");
+
+            books.ForEach(b => b.AuthorId = authorId);
+            await appDbContext.SaveChangesAsync();
+
+            return Ok(new { message = $"Author assigned to {books.Count} books.", authorId });
+        }
     }
 }

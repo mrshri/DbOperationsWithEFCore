@@ -12,21 +12,32 @@ namespace DbOperationsWithEFCore.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAllBooks()
         {
-            var result = await appDbContext.Books.ToListAsync();
+            //var result = await appDbContext.Books.AsNoTracking().ToListAsync();
+            var result =  await appDbContext.Books.Select(x => new
+            {
+                x.Id,
+                x.Title,
+                x.Description,
+                x.NoOfPages,
+                x.IsActive,
+                author = x.Author,
+                language = x.Language
+
+            }).AsNoTracking().ToListAsync();
             return Ok(result);
         }
 
         [HttpGet("{id:int}")]
         public async Task<IActionResult> GetBookById([FromRoute] int id)
         {
-            var result = await appDbContext.Books.FirstOrDefaultAsync(x => x.Id == id);
+            var result = await appDbContext.Books.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
             return Ok(result);
         }
 
         [HttpGet("{name}")]
         public async Task<IActionResult> GetBookByName([FromRoute] string name, [FromQuery] string? description)
         {
-            var result = await appDbContext.Books.Where(x => x.Title == name && (string.IsNullOrEmpty(description) || x.Description == description)).ToListAsync();
+            var result = await appDbContext.Books.Where(x => x.Title == name && (string.IsNullOrEmpty(description) || x.Description == description)).AsNoTracking().ToListAsync();
             return Ok(result);
         }
 
@@ -34,7 +45,7 @@ namespace DbOperationsWithEFCore.Controllers
         public async Task<IActionResult> GetAllBooksByIds([FromBody] List<int> ids)
         {
             var result = await appDbContext.Books.Where(x => ids.Contains(x.Id))
-                .Select(x => new { x.Id, x.Title, x.Description, x.NoOfPages, x.IsActive, x.CreatedOn }).ToListAsync();
+                .Select(x => new { x.Id, x.Title, x.Description, x.NoOfPages, x.IsActive, x.CreatedOn }).AsNoTracking().ToListAsync();
 
             return Ok(result);
         }
