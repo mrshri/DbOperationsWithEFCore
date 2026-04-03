@@ -67,9 +67,10 @@ namespace DbOperationsWithEFCore.Controllers
 
         //update book
         [HttpPut("{bookId}")]
-        public async Task<IActionResult> UpdateBook([FromRoute] int bookId, [FromBody] Book book) { 
+        public async Task<IActionResult> UpdateBook([FromRoute] int bookId, [FromBody] Book book)
+        {
             var result = await appDbContext.Books.FirstOrDefaultAsync(x => x.Id == bookId);
-            if(result == null)
+            if (result == null)
             {
                 return NotFound();
             }
@@ -82,9 +83,9 @@ namespace DbOperationsWithEFCore.Controllers
         }
 
         [HttpPut("")]
-        public async Task<IActionResult> UpdateBookWithSingleQuery( [FromBody] Book book)
+        public async Task<IActionResult> UpdateBookWithSingleQuery([FromBody] Book book)
         {
-            
+
             appDbContext.Books.Update(book);
             await appDbContext.SaveChangesAsync();
             return Ok(book);
@@ -94,9 +95,57 @@ namespace DbOperationsWithEFCore.Controllers
         public async Task<IActionResult> UpdateBookInBulk()
         {
 
-            await appDbContext.Books.Where(x=>x.NoOfPages==100)
+            await appDbContext.Books.Where(x => x.NoOfPages == 100)
                 .ExecuteUpdateAsync(x => x.SetProperty(b => b.Description, "Updated Book Description")
-           .SetProperty(b => b.Title,p=>p.Title +" "+ "Updated2"));
+           .SetProperty(b => b.Title, p => p.Title + " " + "Updated2"));
+            return Ok();
+        }
+
+        //delete book
+        [HttpDelete("{bookId}")]
+        public async Task<IActionResult> DeleteBookById([FromRoute] int bookId)
+        {
+            //var result = await appDbContext.Books.FirstOrDefaultAsync(x => x.Id == bookId);
+            //if (result == null)
+            //{
+            //    return NotFound();
+            //}
+            //appDbContext.Books.Remove(result);
+            //await appDbContext.SaveChangesAsync();
+
+            //new way of delete
+             var book = new Book { Id = bookId };
+            appDbContext.Entry(book).State = EntityState.Deleted;
+            await appDbContext.SaveChangesAsync();
+            return Ok();
+        }
+
+        //bulk delete 
+        [HttpDelete("bulk")]
+        public async Task<IActionResult> DeleteBooksInBulk()
+        {
+            //deleted all books
+            //var books = await appDbContext.Books.ToListAsync();
+            //appDbContext.Books.RemoveRange(books);
+            //await appDbContext.SaveChangesAsync();
+
+            //delete books after filtering
+            // var books = await appDbContext.Books.Where(x => x.Id>25).ToListAsync();
+            // appDbContext.RemoveRange(books);
+            //var deletedRecord= await appDbContext.SaveChangesAsync();
+            //return Ok(deletedRecord);
+
+            var books = await appDbContext.Books.Where(x => x.Id>30).ExecuteDeleteAsync();
+            return Ok();
+        }
+
+        //take ids from body
+        [HttpDelete("all")]
+        public async Task<IActionResult> DeleteAllBooksByID([FromBody ] List<int> ids)
+        {
+            var books = await appDbContext.Books.Where(x => ids.Contains(x.Id)).ToListAsync();
+            appDbContext.RemoveRange(books);
+            await appDbContext.SaveChangesAsync();
             return Ok();
         }
     }
