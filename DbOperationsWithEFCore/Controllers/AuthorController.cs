@@ -33,7 +33,7 @@ namespace DbOperationsWithEFCore.Controllers
         public async Task<ActionResult<Author>> GetAuthorById([FromRoute] string name)
         {
             // var author = await appDbContext.Authors.Where(a => a.Name == name).SingleAsync(); // will return an exception if there is more than one author with the same name, so we can use SingleOrDefault instead of Single
-            //var author = await appDbContext.Authors.Where(a => a.Name == name).SingleOrDefaultAsync(); // will return null if there is more than one author with the same name
+            //var author = await appDbContext.Authors.Where(a => a.Name == name).SingleOrDefaultAsync(); // will return exception if there is more than one author with the same name
             //var author = await appDbContext.Authors.Where(a => a.Name == name).FirstAsync();// will return the first author with the given name, if there are more than one author with the same name, it will return the first one, if there is no author with the given name, it will throw an exception, so we can use FirstOrDefault instead of First
             var author = await appDbContext.Authors.Where(a => a.Name == name).FirstOrDefaultAsync(); // will return the first author with the given name, if there are more than one author with the same name, it will return the first one, if there is no author with the given name, it will return null
             if (author == null)

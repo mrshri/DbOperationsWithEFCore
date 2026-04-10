@@ -13,18 +13,48 @@ namespace DbOperationsWithEFCore.Controllers
         public async Task<IActionResult> GetAllBooks()
         {
             //var result = await appDbContext.Books.AsNoTracking().ToListAsync();
-            var result =  await appDbContext.Books.Select(x => new
-            {
-                x.Id,
-                x.Title,
-                x.Description,
-                x.NoOfPages,
-                x.IsActive,
-                author = x.Author,
-                language = x.Language
 
-            }).AsNoTracking().ToListAsync();
+            //fetch data using navigational properties
+            //var result =  await appDbContext.Books.Select(x => new
+            //{
+            //    x.Id,
+            //    x.Title,
+            //    x.Description,
+            //    x.NoOfPages,
+            //    x.IsActive,
+            //    author = x.Author,
+            //    language = x.Language
+
+            //}).AsNoTracking().ToListAsync();
+
+            //Eager Loading
+            var result = await appDbContext.Books
+                .Include(x=>x.Author)
+                .AsNoTracking().ToListAsync();
             return Ok(result);
+        }
+
+        [HttpGet("languages")]
+        public async Task<IActionResult> GetAllBookLanguages()
+        {
+            //Explicit Loading
+            var book = await appDbContext.Books.AsNoTracking().FirstAsync();
+            await appDbContext.Entry(book).Reference(x => x.Author).LoadAsync();
+            await appDbContext.Entry(book).Reference(x => x.Language).LoadAsync();
+            return Ok(book);
+
+            // for collection method
+            // var languages = await appDbContext.Languages.AsNoTracking().ToListAsync();
+            // foreach (var language in languages)
+            // {
+            //     await appDbContext.Entry(language).Collection(x => x.Books).LoadAsync();
+            // }
+            //return Ok(languages); 
+
+            //Lazy Loading
+            //var book = await appDbContext.Books.AsNoTracking().FirstAsync();
+            //var author = book.Author;
+            //return Ok(author);
         }
 
         [HttpGet("{id:int}")]

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace DbOperationsWithEFCore.Controllers
 {
-    [Route("api/[controller]")]
+    [Route("api/language")]
     [ApiController]
     public class LanguageController(AppDbContext _context) : ControllerBase
     {
@@ -14,7 +14,20 @@ namespace DbOperationsWithEFCore.Controllers
         [HttpGet]
         public async Task<IActionResult> GetAllLanguages()
         {
-            var reasult = await _context.Languages.AsNoTracking().ToListAsync();
+            //var reasult = await _context.Languages.AsNoTracking().ToListAsync();
+            //using Eager Loading
+            var reasult = await _context.Languages
+                .Include(x => x.Books)
+                .AsNoTracking()
+                .Select(x => new
+                {
+                    x.Id,
+                    x.Title,
+                    x.Description,
+                    books = x.Books.
+                    Select(b => new { b.Id, b.Title, b.Description, b.NoOfPages, b.IsActive, b.CreatedOn })
+                })
+                .ToListAsync();
             return Ok(reasult);
         }
 
